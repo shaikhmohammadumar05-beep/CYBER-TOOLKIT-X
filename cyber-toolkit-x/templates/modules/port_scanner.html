@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Full Port Scanner{% endblock %}
+{% block content %}
+{{ m.header('03', 'fa-network-wired', 'Full Port Scanner', 'TCP connect scanning of authorized hosts — common, custom, range or full 1–65535', 'port_scanner') }}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-crosshairs"></i>Scan settings</div>
+      <div class="card-body">
+        <form id="portForm" autocomplete="off">
+          <label class="form-label" for="target">Target IP or hostname</label>
+          <input class="form-control mono" id="target" name="target" value="127.0.0.1" required>
+          <div class="form-text">Allowed: lab networks <span class="mono">{{ policy.lab_networks|join(', ') }}</span>{% if policy.authorized_targets %} and authorized targets <span class="mono">{{ policy.authorized_targets|join(', ') }}</span>{% endif %}. Add other permitted hosts via <code>CTX_AUTHORIZED_TARGETS</code>.</div>
+          <div class="row g-2 mt-1">
+            <div class="col-6"><label class="form-label" for="mode">Port selection</label>
+              <select class="form-select" id="mode" name="mode">
+                <option value="common">Common ports ({{ common|length }})</option><option value="top100">Top ~100 ports</option>
+                <option value="range">Port range</option><option value="custom">Custom list</option><option value="full">Full TCP 1–65535</option>
+              </select></div>
+            <div class="col-6"><label class="form-label" for="engine">Engine</label>
+              <select class="form-select" id="engine" name="engine"><option value="python">Python socket (connect)</option>
+                <option value="nmap" {{ 'disabled' if not nmap }}>Nmap -sT -sV {{ '' if nmap else '(not installed)' }}</option></select></div>
+          </div>
+          <div class="mt-2 hidden" id="portsWrap"><label class="form-label" for="ports">Ports</label>
+            <input class="form-control mono" id="ports" name="ports" placeholder="1-1024 or 22,80,443,8000-8100"></div>
+          <div class="notice mt-2 hidden" id="fullWarn"><i class="fa-solid fa-hourglass-half me-1"></i>A full 65,535-port scan can take several minutes (longer against filtered hosts). You can cancel at any time and keep partial results.</div>
+          <div class="row g-2 mt-1">
+            <div class="col-4"><label class="form-label" for="timeout">Timeout (s)</label><input class="form-control" id="timeout" name="timeout" type="number" step="0.1" min="0.2" max="5" value="0.8"></div>
+            <div class="col-4"><label class="form-label" for="workers">Concurrency</label><input class="form-control" id="workers" name="workers" type="number" min="1" max="500" value="100"></div>
+            <div class="col-4 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="banner" name="banner" value="true" checked><label class="form-check-label small" for="banner">Banners</label></div></div>
+          </div>
+          {{ m.authz() }}
+          <button class="btn btn-ctx mt-3 w-100" type="submit"><i class="fa-solid fa-play me-1"></i>Start scan</button>
+          <div class="form-text mt-2">No stealth, evasion, OS fingerprinting or exploitation options are provided. Nmap: {{ nmap or 'not detected' }}.</div>
+        </form>
+      </div></div>
+    {{ m.history('port_scanner') }}
+  </div>
+  <div class="col-lg-7">{{ m.jobpanel() }}<div id="portResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-network-wired fa-2x mb-2 d-block"></i>Start a scan to see port states, services and banners.</div></div></div></div>
+</div>
+{% endblock %}

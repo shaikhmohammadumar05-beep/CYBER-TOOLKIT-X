@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+instance/*
+!instance/.gitkeep
+logs/*
+!logs/.gitkeep
+run/*
+!run/.gitkeep
+wordlists/*
+!wordlists/.gitkeep
+uploads/*
+!uploads/.gitkeep
+reports/*
+!reports/.gitkeep
+.pytest_cache/

@@ -1,0 +1,136 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Advanced Wordlist Generator{% endblock %}
+{% block content %}
+{{ m.header('04', 'fa-list-ol', 'Advanced Wordlist Generator', 'Generate, analyse, clean and manage wordlists for authorized audits and labs', 'wordlist_generator') }}
+<div class="notice mb-3"><i class="fa-solid fa-circle-info me-1"></i>Produces files only. This toolkit performs no login attempts, credential stuffing or online brute force. Limit: {{ '{:,}'.format(max_entries) }} entries per list.</div>
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tGen" type="button">Generate</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tManage" type="button">Saved wordlists</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tAnalyze" type="button">Analyse &amp; clean</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tPresets" type="button">Presets</button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="tGen">
+    <div class="row g-3">
+      <div class="col-xl-7">
+        <div class="card"><div class="card-body">
+          <form id="wlForm" autocomplete="off">
+            <div class="row g-2">
+              <div class="col-md-6"><label class="form-label" for="wlMode">Generation mode</label>
+                <select class="form-select" id="wlMode" name="mode">
+                  <option value="custom">A. Custom (keywords + transforms)</option>
+                  <option value="combination">B. Combination (2–3 keyword groups)</option>
+                  <option value="pattern">C. Pattern / mask</option>
+                  <option value="preset">D. Preset</option>
+                </select></div>
+              <div class="col-md-6"><label class="form-label" for="wlName">Wordlist name</label><input class="form-control" id="wlName" name="name" placeholder="lab-audit-list" maxlength="80"></div>
+            </div>
+            <div class="mode-sec" data-mode="custom preset">
+              <label class="form-label mt-2" for="keywords">Keywords (comma or new line)</label>
+              <textarea class="form-control mono" id="keywords" name="keywords" rows="2" placeholder="acme, lab, kali"></textarea>
+            </div>
+            <div class="mode-sec" data-mode="preset">
+              <label class="form-label mt-2" for="preset">Preset</label>
+              <select class="form-select" id="preset" name="preset">
+                {% for key, p in presets.items() %}<option value="{{ key }}">{{ p.label }} — {{ p.description }}</option>{% endfor %}
+              </select>
+              <div class="form-text">Custom presets you save on the Presets tab appear here too.</div>
+            </div>
+            <div class="mode-sec" data-mode="custom">
+              <div class="row g-2 mt-1">
+                <div class="col-md-6"><label class="form-label" for="prefixes">Prefixes</label><input class="form-control mono" id="prefixes" name="prefixes" placeholder="my, the"></div>
+                <div class="col-md-6"><label class="form-label" for="suffixes">Suffixes</label><input class="form-control mono" id="suffixes" name="suffixes" placeholder="admin, lab"></div>
+                <div class="col-md-6"><label class="form-label" for="numbers">Numbers / ranges</label><input class="form-control mono" id="numbers" name="numbers" placeholder="1,12,123,00-99,2020-2026"></div>
+                <div class="col-md-6"><label class="form-label" for="specials">Special characters</label><input class="form-control mono" id="specials" name="specials" placeholder="!,@,#,$"></div>
+                <div class="col-md-6"><label class="form-label" for="separators">Separators</label><input class="form-control mono" id="separators" name="separators" placeholder="none,_,-,.,space"></div>
+                <div class="col-md-6"><label class="form-label" for="leet">Character substitutions</label>
+                  <select class="form-select" id="leet" name="leet"><option value="none">None</option><option value="basic">Basic (a→@, e→3, o→0 …)</option><option value="all">All combinations (≤64/word)</option></select></div>
+              </div>
+            </div>
+            <div class="mode-sec" data-mode="custom combination">
+              <label class="form-label mt-2">Case transformations</label>
+              <div>{% for c in case_modes %}<div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="cases" value="{{ c }}" id="case_{{ c }}" {{ 'checked' if c == 'original' }}><label class="form-check-label small" for="case_{{ c }}">{{ c }}</label></div>{% endfor %}</div>
+            </div>
+            <div class="mode-sec" data-mode="combination">
+              <div class="row g-2 mt-1">
+                <div class="col-md-4"><label class="form-label" for="g1">Group 1</label><textarea class="form-control mono" id="g1" rows="3" placeholder="john, admin"></textarea></div>
+                <div class="col-md-4"><label class="form-label" for="g2">Group 2</label><textarea class="form-control mono" id="g2" rows="3" placeholder="2024, 2025"></textarea></div>
+                <div class="col-md-4"><label class="form-label" for="g3">Group 3 (optional)</label><textarea class="form-control mono" id="g3" rows="3" placeholder="!, #"></textarea></div>
+                <div class="col-md-6"><label class="form-label" for="cseparators">Separators</label><input class="form-control mono" id="cseparators" placeholder="none,_,-"></div>
+                <div class="col-md-6 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="permute"><label class="form-check-label small" for="permute">All group orders (permutations)</label></div></div>
+              </div>
+            </div>
+            <div class="mode-sec" data-mode="pattern">
+              <div class="row g-2 mt-1">
+                <div class="col-md-4"><label class="form-label" for="ptype">Pattern type</label>
+                  <select class="form-select" id="ptype" name="pattern_type"><option value="mask">User-defined mask</option><option value="alpha">Alphabetic (a-z)</option><option value="numeric">Numeric (0-9)</option><option value="mixed">Mixed (a-z0-9)</option><option value="custom">Custom charset</option></select></div>
+                <div class="col-md-8 psec" data-p="mask"><label class="form-label" for="mask">Mask</label><input class="form-control mono" id="mask" name="mask" placeholder="Lab?d?d?d?s  (?l ?u ?d ?s ?a ?h ?c ??)"></div>
+                <div class="col-md-4 psec" data-p="len"><label class="form-label" for="pmin">Min length</label><input class="form-control" type="number" id="pmin" min="1" max="12" value="1"></div>
+                <div class="col-md-4 psec" data-p="len"><label class="form-label" for="pmax">Max length</label><input class="form-control" type="number" id="pmax" min="1" max="12" value="4"></div>
+                <div class="col-12"><label class="form-label" for="pcharset">Custom charset (for ?c or "Custom charset")</label><input class="form-control mono" id="pcharset" placeholder="abc123!"></div>
+              </div>
+              <div class="form-text">?l lowercase · ?u uppercase · ?d digit · ?s symbol · ?a all printable · ?h hex · ?c custom · ?? literal “?”</div>
+            </div>
+            <div class="row g-2 mt-2">
+              <div class="col-4"><label class="form-label" for="minLen">Min entry length</label><input class="form-control" type="number" id="minLen" name="min_len" min="1" max="256" value="1"></div>
+              <div class="col-4"><label class="form-label" for="maxLen">Max entry length</label><input class="form-control" type="number" id="maxLen" name="max_len" min="1" max="256" value="64"></div>
+              <div class="col-4"><label class="form-label" for="maxEntries">Max entries</label><input class="form-control" type="number" id="maxEntries" name="max_entries" min="1" max="{{ max_entries }}" value="100000"></div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button class="btn btn-outline-ctx" type="button" id="wlEstimate"><i class="fa-solid fa-calculator me-1"></i>Estimate</button>
+              <button class="btn btn-ctx flex-grow-1" type="submit"><i class="fa-solid fa-gears me-1"></i>Generate wordlist</button>
+            </div>
+            <div class="small mt-2 mono" id="wlEstimateOut"></div>
+          </form>
+        </div></div>
+      </div>
+      <div class="col-xl-5">{{ m.jobpanel() }}<div id="wlResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-list-ol fa-2x mb-2 d-block"></i>Duplicates are removed automatically. Large jobs run in the background with progress and cancel.</div></div></div></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tManage">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-folder-open"></i>Saved wordlists
+      <input class="form-control form-control-sm ms-auto w-auto" id="wlSearch" placeholder="Search…">
+      <a class="btn btn-sm btn-outline-ctx" href="/api/wordlist/export.csv"><i class="fa-solid fa-file-csv me-1"></i>Metadata CSV</a></div>
+      <div class="card-body">
+        <form id="wlUpload" class="d-flex gap-2 mb-3" enctype="multipart/form-data">
+          <input class="form-control form-control-sm" type="file" name="file" accept=".txt,.lst,.dic" required>
+          <button class="btn btn-sm btn-outline-ctx text-nowrap" type="submit"><i class="fa-solid fa-upload me-1"></i>Upload (.txt ≤ 20 MB)</button>
+        </form>
+        <div class="table-wrap"><table class="table table-hover mb-0"><thead><tr><th>Name</th><th>Source</th><th>Entries</th><th>Size</th><th>Created</th><th class="text-end">Actions</th></tr></thead><tbody id="wlTable"></tbody></table></div>
+      </div></div>
+  </div>
+  <div class="tab-pane fade" id="tAnalyze">
+    <div class="row g-3">
+      <div class="col-lg-5"><div class="card"><div class="card-header"><i class="fa-solid fa-broom"></i>Select a wordlist</div><div class="card-body">
+        <label class="form-label" for="anSelect">Wordlist</label><select class="form-select" id="anSelect"></select>
+        <button class="btn btn-outline-ctx w-100 mt-2" id="anRun" type="button"><i class="fa-solid fa-chart-simple me-1"></i>Analyse</button>
+        <hr>
+        <form id="cleanForm">
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="cDedupe" name="dedupe" value="true" checked><label class="form-check-label small" for="cDedupe">Remove duplicates</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="cEmpty" name="remove_empty" value="true" checked><label class="form-check-label small" for="cEmpty">Remove empty lines</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="cLower" name="lowercase" value="true"><label class="form-check-label small" for="cLower">Convert to lowercase</label></div>
+          <div class="row g-2 mt-1">
+            <div class="col-6"><label class="form-label" for="cSort">Sort</label><select class="form-select" id="cSort" name="sort"><option value="none">Keep order</option><option value="alpha">A → Z</option><option value="alpha_desc">Z → A</option><option value="length">By length</option></select></div>
+            <div class="col-6"><label class="form-label" for="cChar">Character filter</label><select class="form-select" id="cChar" name="char_filter"><option value="any">Any</option><option value="alphabetic">Alphabetic only</option><option value="numeric">Numeric only</option><option value="alphanumeric">Alphanumeric only</option><option value="has_special">Must contain special</option><option value="no_special">No special chars</option></select></div>
+            <div class="col-6"><label class="form-label" for="cMin">Min length</label><input class="form-control" type="number" id="cMin" name="min_len" min="0" value="0"></div>
+            <div class="col-6"><label class="form-label" for="cMax">Max length</label><input class="form-control" type="number" id="cMax" name="max_len" min="1" value="64"></div>
+            <div class="col-12"><label class="form-label" for="cName">Output name</label><input class="form-control" id="cName" name="name" placeholder="(original)-cleaned"></div>
+          </div>
+          <button class="btn btn-ctx w-100 mt-3" type="submit"><i class="fa-solid fa-broom me-1"></i>Clean &amp; save as new list</button>
+        </form>
+      </div></div></div>
+      <div class="col-lg-7"><div id="anJob"></div><div id="anResult"><div class="card"><div class="card-body empty">Choose a wordlist to analyse or clean.</div></div></div></div>
+    </div>
+  </div>
+  <div class="tab-pane fade" id="tPresets">
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card"><div class="card-header"><i class="fa-solid fa-floppy-disk"></i>Save current Custom settings as a preset</div><div class="card-body">
+        <p class="small text-secondary">Saves the prefixes, suffixes, numbers, specials, separators, substitutions and case options currently set on the Generate tab (Custom mode).</p>
+        <div class="d-flex gap-2"><input class="form-control" id="presetName" placeholder="Preset name" maxlength="80"><button class="btn btn-ctx" id="presetSave" type="button">Save</button></div>
+      </div></div></div>
+      <div class="col-lg-6"><div class="card"><div class="card-header"><i class="fa-solid fa-layer-group"></i>Presets</div><div class="card-body" id="presetList"></div></div></div>
+    </div>
+  </div>
+</div>
+{{ m.history('wordlist_generator') }}
+{% endblock %}

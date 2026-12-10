@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Scanning Report{% endblock %}
+{% block content %}
+{{ m.header('10', 'fa-file-shield', 'Scanning Report', 'Every result from the other nine modules — filter, review, export or delete', '') }}
+<div class="card mb-3"><div class="card-body">
+  <form id="repFilter" class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="fModule">Module</label><select class="form-select" id="fModule" name="module"><option value="">All modules</option>{% for k, v in modules.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label" for="fSev">Severity</label><select class="form-select" id="fSev" name="severity"><option value="">Any</option>{% for s in severities %}<option>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><label class="form-label" for="fTarget">Target</label><input class="form-control" id="fTarget" name="target"></div>
+    <div class="col-md-2"><label class="form-label" for="fFrom">From</label><input class="form-control" type="date" id="fFrom" name="from"></div>
+    <div class="col-md-2"><label class="form-label" for="fTo">To</label><input class="form-control" type="date" id="fTo" name="to"></div>
+    <div class="col-md-1"><button class="btn btn-ctx w-100" type="submit" aria-label="Apply"><i class="fa-solid fa-filter"></i></button></div>
+    <div class="col-md-6"><label class="form-label" for="fQ">Search (target, summary, finding title)</label><input class="form-control" id="fQ" name="q"></div>
+    <div class="col-md-6 d-flex gap-2 justify-content-end">
+      <a class="btn btn-outline-ctx" id="expCsv" href="/api/reports/export.csv"><i class="fa-solid fa-file-csv me-1"></i>Export list CSV</a>
+      <a class="btn btn-outline-ctx" id="expJson" href="/api/reports/export.json"><i class="fa-solid fa-file-code me-1"></i>Export list JSON</a>
+      <button class="btn btn-outline-danger" type="button" id="repDelete" disabled><i class="fa-solid fa-trash me-1"></i>Delete selected</button>
+    </div>
+  </form>
+</div></div>
+<div class="card"><div class="card-body p-0 table-wrap">
+  <table class="table table-hover mb-0"><thead><tr><th><input class="form-check-input" type="checkbox" id="selAll" aria-label="Select all"></th><th>ID</th><th>Module</th><th>Target</th><th>Status</th><th>Severity</th><th>Findings</th><th>Duration</th><th>Date (UTC)</th><th>Download</th></tr></thead>
+  <tbody id="repTable"></tbody></table>
+</div></div>
+<div class="modal fade" id="delModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content bg-dark border-secondary">
+  <div class="modal-header"><h5 class="modal-title">Delete reports?</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">Permanently delete <b id="delCount">0</b> report record(s) and their findings? This cannot be undone.</div>
+  <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" id="delConfirm">Delete</button></div>
+</div></div></div>
+{% endblock %}

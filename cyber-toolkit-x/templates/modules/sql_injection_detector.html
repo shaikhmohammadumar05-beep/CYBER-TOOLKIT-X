@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}SQL Injection Vulnerability Detector{% endblock %}
+{% block content %}
+{{ m.header('07', 'fa-database', 'SQL Injection Vulnerability Detector', 'Authorized URL → validation → baseline → safe probes → comparison → evidence → recommendation', 'sql_injection_detector') }}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-vial"></i>Assessment target</div>
+      <div class="card-body">
+        <form id="sqliForm" autocomplete="off">
+          <label class="form-label" for="sUrl">Test endpoint URL (with GET parameters)</label>
+          <input class="form-control mono" id="sUrl" placeholder="http://192.168.56.20/item.php?id=1" required>
+          <div class="form-text">Allowed targets: lab networks <span class="mono">{{ policy.lab_networks|join(', ') }}</span>{% if policy.authorized_targets %} and <span class="mono">{{ policy.authorized_targets|join(', ') }}</span>{% endif %}. Use deliberately vulnerable lab apps such as DVWA, bWAPP or OWASP Juice Shop.</div>
+          {{ m.authz() }}
+          <button class="btn btn-ctx mt-3 w-100" type="submit"><i class="fa-solid fa-flask me-1"></i>Run safe assessment</button>
+        </form>
+        <div class="notice notice-green mt-3 small"><i class="fa-solid fa-shield me-1"></i><b>Safety limits:</b> read-only GET requests only · at most ~6 probes per parameter, 10 parameters and 80 requests · 0.2 s between requests · stops on HTTP 429/503 or repeated errors. Never: UNION/stacked queries, data extraction, sleep/time-delay payloads, login bypass strings, data modification, POST submissions.</div>
+        <div class="notice mt-2 small"><i class="fa-solid fa-triangle-exclamation me-1"></i>Black-box indicators are not proof of a vulnerability. Every finding requires validation (code review or developer confirmation).</div>
+      </div></div>
+    {{ m.history('sql_injection_detector') }}
+  </div>
+  <div class="col-lg-7">{{ m.jobpanel() }}<div id="sqliResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-database fa-2x mb-2 d-block"></i>Results, evidence and remediation guidance will appear here.</div></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Phishing Detection{% endblock %}
+{% block content %}
+{{ m.header('01', 'fa-link-slash', 'Phishing Detection', 'URL → validation → domain analysis → indicator checks → risk score', 'phishing_detection') }}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-magnifying-glass"></i>Analyse a URL</div>
+      <div class="card-body">
+        <form id="phishForm" autocomplete="off">
+          <label class="form-label" for="url">Suspicious URL</label>
+          <input class="form-control mono" id="url" name="url" placeholder="http://paypa1-secure-login.example/verify" maxlength="4096" required>
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" id="online" name="online" value="true">
+            <label class="form-check-label small" for="online">Online checks (follow redirects, HTTPS check, inspect landing page)</label>
+          </div>
+          <div class="form-text">Offline analysis never contacts the URL. Online checks use a restricted client: no private/internal addresses, max 5 redirects, 1 MB limit, nothing is executed or opened in your browser.</div>
+          <button class="btn btn-ctx mt-3 w-100" type="submit"><i class="fa-solid fa-shield-virus me-1"></i>Analyse URL</button>
+        </form>
+      </div></div>
+    {{ m.history('phishing_detection') }}
+  </div>
+  <div class="col-lg-7">
+    <div id="phishResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-link fa-2x mb-2 d-block"></i>Results will appear here. The link is shown as text only and is never made clickable.</div></div></div>
+  </div>
+</div>
+{% endblock %}

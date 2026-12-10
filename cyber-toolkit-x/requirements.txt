@@ -1,0 +1,6 @@
+# CYBER TOOLKIT X 2.0.0 - Python dependencies (installed into ./venv by install.sh)
+Flask>=3.0,<4
+requests>=2.31
+reportlab>=4.0
+colorama>=0.4.6
+pytest>=8.0

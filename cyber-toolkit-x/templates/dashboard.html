@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h3 class="page-title mb-0"><i class="fa-solid fa-gauge-high me-2"></i>Security Operations Dashboard</h3>
+    <div class="page-sub">All figures below come from this installation's local database.</div>
+  </div>
+  <a class="btn btn-outline-ctx btn-sm" href="/scanning-report"><i class="fa-solid fa-file-shield me-1"></i>All reports</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl"><div class="card stat-card p-3"><div class="d-flex justify-content-between"><div><div class="value">10</div><div class="label">Total modules</div></div><i class="fa-solid fa-cubes big"></i></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card p-3"><div class="d-flex justify-content-between"><div><div class="value" id="stTotal">–</div><div class="label">Scans recorded</div></div><i class="fa-solid fa-clock-rotate-left big"></i></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card p-3"><div class="d-flex justify-content-between"><div><div class="value" id="stDone">–</div><div class="label">Completed</div></div><i class="fa-solid fa-circle-check big"></i></div></div></div>
+  <div class="col-6 col-xl"><div class="card stat-card p-3"><div class="d-flex justify-content-between"><div><div class="value" id="stRunning">–</div><div class="label">Running jobs</div></div><i class="fa-solid fa-spinner big"></i></div></div></div>
+  <div class="col-12 col-xl"><div class="card stat-card p-3"><div class="d-flex justify-content-between"><div><div class="value c-High" id="stCritHigh">–</div><div class="label">Critical + High findings</div></div><i class="fa-solid fa-triangle-exclamation big"></i></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="card h-100"><div class="card-header"><i class="fa-solid fa-chart-column"></i>Finding severity summary</div>
+      <div class="card-body" id="sevSummary"><div class="empty">Loading…</div></div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card h-100"><div class="card-header"><i class="fa-solid fa-list-check"></i>Recent scans<span class="ms-auto small text-secondary">status · severity · duration</span></div>
+      <div class="card-body p-0 table-wrap"><table class="table table-hover mb-0"><thead><tr><th>#</th><th>Module</th><th>Target</th><th>Status</th><th>Severity</th><th>When</th></tr></thead><tbody id="recentScans"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><i class="fa-solid fa-link-slash"></i>Latest phishing analysis</div><div class="card-body" id="latestPhish"></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><i class="fa-solid fa-network-wired"></i>Latest port scan</div><div class="card-body" id="latestPort"></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header"><i class="fa-solid fa-shield-halved"></i>Latest website assessment</div><div class="card-body" id="latestWeb"></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-12"><div class="card"><div class="card-header"><i class="fa-solid fa-bolt"></i>Recent findings (Critical / High / Medium)</div>
+    <div class="card-body p-0 table-wrap"><table class="table table-hover mb-0"><thead><tr><th>Severity</th><th>Finding</th><th>Module</th><th>Target</th><th></th></tr></thead><tbody id="recentFindings"></tbody></table></div></div></div>
+</div>
+<h5 class="page-title mb-3"><i class="fa-solid fa-cubes me-2"></i>Modules</h5>
+<div class="row g-3">
+  {% for key, slug, label, icon, desc in MODULES %}
+  <div class="col-sm-6 col-lg-4 col-xxl-3">
+    <a class="card module-tile p-3" href="/{{ slug }}">
+      <div class="d-flex align-items-center gap-3">
+        <div class="icon"><i class="fa-solid {{ icon }}"></i></div>
+        <div><div class="num">MODULE {{ '%02d' % loop.index }}</div><div class="fw-semibold">{{ label }}</div></div>
+      </div>
+      <div class="desc mt-2">{{ desc }}</div>
+      <div class="small mt-2 text-secondary" data-count="{{ key }}">&nbsp;</div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

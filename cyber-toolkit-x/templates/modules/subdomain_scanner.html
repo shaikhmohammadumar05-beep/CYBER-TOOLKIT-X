@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Subdomain Scanner{% endblock %}
+{% block content %}
+{{ m.header('09', 'fa-sitemap', 'Subdomain Scanner', 'Certificate Transparency + rate-limited DNS discovery with A/AAAA/CNAME/MX/NS/TXT records', 'subdomain_scanner') }}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-diagram-project"></i>Discovery settings</div>
+      <div class="card-body">
+        <form id="subForm" autocomplete="off">
+          <label class="form-label" for="dDomain">Authorized domain</label>
+          <input class="form-control mono" id="dDomain" placeholder="example.com" required>
+          <label class="form-label mt-2" for="dWl">Wordlist</label>
+          <select class="form-select" id="dWl">
+            <option value="builtin">Built-in ({{ builtin_count }} common names)</option>
+            <option value="custom">Custom (enter below)</option>
+            <option value="none">None (Certificate Transparency only)</option>
+            {% for w in wordlists %}<option value="{{ w.id }}">Saved: {{ w.name }} ({{ w.entries }} entries)</option>{% endfor %}
+          </select>
+          <textarea class="form-control mono mt-2 hidden" id="dCustom" rows="4" placeholder="www&#10;api&#10;dev"></textarea>
+          <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="dCt"><label class="form-check-label small" for="dCt">Passive Certificate Transparency lookup (crt.sh — requires internet)</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="dHttp"><label class="form-check-label small" for="dHttp">HTTP/HTTPS availability check (HEAD request, public IPs only)</label></div>
+          {{ m.authz() }}
+          <button class="btn btn-ctx mt-3 w-100" type="submit"><i class="fa-solid fa-satellite-dish me-1"></i>Start discovery</button>
+        </form>
+        <div class="form-text mt-2">DNS is rate-limited to {{ qps|int }} queries/second with 10 parallel workers; wildcard DNS is detected and filtered. Discovered hosts are not attacked.</div>
+      </div></div>
+    {{ m.history('subdomain_scanner') }}
+  </div>
+  <div class="col-lg-7">{{ m.jobpanel() }}<div id="subResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-sitemap fa-2x mb-2 d-block"></i>Results can be exported as CSV, JSON or PDF.</div></div></div></div>
+</div>
+{% endblock %}

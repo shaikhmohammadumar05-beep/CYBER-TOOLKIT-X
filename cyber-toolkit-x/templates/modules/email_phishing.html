@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Email Phishing Detection{% endblock %}
+{% block content %}
+{{ m.header('02', 'fa-envelope-open-text', 'Email Phishing Detection', 'Headers · sender · SPF/DKIM/DMARC · links · attachments — analysed locally', 'email_phishing') }}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-inbox"></i>Email source</div>
+      <div class="card-body">
+        <form id="emailForm" enctype="multipart/form-data">
+          <label class="form-label" for="eml">Upload .eml file (max 5 MB)</label>
+          <input class="form-control" type="file" id="eml" name="eml" accept=".eml,.txt">
+          <div class="text-center text-secondary small my-2">— or paste the full source (headers + body) —</div>
+          <textarea class="form-control mono" id="raw" name="raw" rows="12" placeholder="From: &quot;PayPal Support&quot; &lt;support@paypa1-alerts.xyz&gt;&#10;Subject: Urgent: account suspended&#10;Authentication-Results: mx.example; spf=fail ...&#10;&#10;Body…"></textarea>
+          <div class="form-text">Parsed in memory with Python's email library. Attachments are never saved or opened, links are never followed, and the message body is not stored in the database.</div>
+          <button class="btn btn-ctx mt-3 w-100" type="submit"><i class="fa-solid fa-envelope-circle-check me-1"></i>Analyse email</button>
+        </form>
+      </div></div>
+    {{ m.history('email_phishing') }}
+  </div>
+  <div class="col-lg-7"><div id="emailResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-envelope fa-2x mb-2 d-block"></i>Upload or paste an email to analyse it.</div></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf_token }}">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %} | {{ APP_NAME }} v{{ APP_VERSION }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/fontawesome.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/solid.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body data-page="{{ active }}">
+<div class="ctx-shell">
+  <aside class="ctx-sidebar" id="sidebar">
+    <div class="ctx-brand">
+      <a href="{{ url_for('dashboard') }}" class="text-decoration-none">
+        <div class="logo"><i class="fa-solid fa-terminal me-1"></i> CYBER TOOLKIT X</div>
+        <div class="sub">ETHICAL HACKING &amp; WEB SECURITY · v{{ APP_VERSION }}</div>
+      </a>
+    </div>
+    <ul class="ctx-nav">
+      <li><a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li class="ctx-nav-title">Modules (10)</li>
+      {% for key, slug, label, icon, desc in MODULES %}
+      <li><a href="/{{ slug }}" class="{{ 'active' if active == key }}" data-module-link="{{ label|lower }}">
+        <i class="fa-solid {{ icon }}"></i> <span>{{ label }}</span><span class="num">{{ '%02d' % loop.index }}</span></a></li>
+      {% endfor %}
+    </ul>
+    <div class="px-3 pb-3 small text-secondary">
+      <div class="notice mt-2"><i class="fa-solid fa-scale-balanced me-1"></i>Authorized use only. Test only systems you own or have written permission to assess.</div>
+    </div>
+  </aside>
+  <main class="ctx-main">
+    <div class="ctx-topbar">
+      <button class="btn btn-sm btn-outline-ctx sidebar-toggle" id="sidebarToggle" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="search flex-grow-1 position-relative">
+        <input class="form-control form-control-sm" id="globalSearch" placeholder="Search modules or reports… (Enter searches reports)" autocomplete="off">
+        <div class="list-group position-absolute w-100 mt-1 hidden" id="searchResults"></div>
+      </div>
+      <span class="ctx-pill"><span class="ctx-status-dot on" id="srvDot"></span><span id="srvText">127.0.0.1 · online</span></span>
+      <span class="ctx-pill d-none d-md-inline-flex"><i class="fa-solid fa-gears"></i><span id="jobsText">0 jobs</span></span>
+      <span class="ctx-pill d-none d-lg-inline-flex"><span class="ctx-status-dot" id="nmapDot"></span><span id="nmapText">nmap…</span></span>
+    </div>
+    <div class="ctx-content">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

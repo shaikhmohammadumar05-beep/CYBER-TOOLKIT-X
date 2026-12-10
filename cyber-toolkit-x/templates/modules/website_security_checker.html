@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block title %}Website Security Checker{% endblock %}
+{% block content %}
+{{ m.header('08', 'fa-shield-halved', 'Website Security Checker', 'HTTPS/TLS · certificate · redirects · security headers · cookies · information exposure', 'website_security_checker') }}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="fa-solid fa-globe"></i>Website</div>
+      <div class="card-body">
+        <form id="webForm" autocomplete="off">
+          <label class="form-label" for="wTarget">URL or hostname</label>
+          <input class="form-control mono" id="wTarget" placeholder="https://example.com" required>
+          <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="wLab"><label class="form-check-label small" for="wLab">This is a local lab target (allow private addresses inside <span class="mono">{{ policy.lab_networks|join(', ') }}</span>)</label></div>
+          {{ m.authz() }}
+          <button class="btn btn-ctx mt-3 w-100" type="submit"><i class="fa-solid fa-shield-halved me-1"></i>Assess website</button>
+        </form>
+        <div class="form-text mt-2">Passive GET/HEAD requests to the given page only — no crawling, no attacks, max 5 redirects, 8 s timeout, 2 MB response limit. Private, loopback and link-local addresses are blocked unless the lab option is ticked (link-local/cloud metadata is always blocked).</div>
+      </div></div>
+    {{ m.history('website_security_checker') }}
+  </div>
+  <div class="col-lg-7">{{ m.jobpanel() }}<div id="webResult"><div class="card"><div class="card-body empty"><i class="fa-solid fa-shield-halved fa-2x mb-2 d-block"></i>A transparent score is computed from the findings. A good score does not mean a site is secure.</div></div></div></div>
+</div>
+{% endblock %}
